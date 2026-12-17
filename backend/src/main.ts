@@ -4,11 +4,16 @@ import { ValidationPipe } from '@nestjs/common';
 import 'dotenv/config'
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import * as bodyParser from 'body-parser'
+import { NestExpressApplication } from '@nestjs/platform-express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false,
   });
+
+  // Rate limiting needs the visitor's IP, not the hosting proxy's.
+  app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
+
   const envOrigins = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '')
     .split(',')
     .map((origin) => origin.trim())
